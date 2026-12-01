@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>발언자별 지수 방향 일치도</title>
+<style>
+:root{color-scheme:light;--navy:#142b3b;--ink:#182d3a;--sub:#516672;--line:#d9e4e9;--paper:#fff;--bg:#f3f6f8;--match:#127056;--diff:#ad4029;--waiting:#576c80;--focus:#185d95}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Segoe UI","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:#125f8a;text-underline-offset:3px}button,select{font:inherit;color:inherit}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #548fd6;outline-offset:3px}
+header{background:var(--navy);color:#fff}header .wrap{padding-block:24px 30px}header a{color:#d9ecf7}nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.92rem}h1{line-height:1.2;letter-spacing:-.05em;margin:22px 0 9px;font-size:clamp(1.8rem,4vw,2.75rem)}header p{margin:0;color:#dbe8ef}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}main{padding-block:20px 40px}h2{margin:0;font-size:1.18rem;line-height:1.35;letter-spacing:-.025em}h3{margin:0;font-size:1rem}p{margin:6px 0}.note{color:var(--sub);font-size:.92rem}small{font-size:.86rem;color:var(--sub);display:block}.panel,.metric{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.controls,.section-head,.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.controls label{display:flex;gap:7px;align-items:center}.section-head{justify-content:space-between}.controls select,.section-head select,.action{border:1px solid #bccdd6;background:#fff;border-radius:7px;padding:6px 10px;max-width:100%;min-height:36px}.action{cursor:pointer}.action:hover{background:#edf5fa}.person-link{background:transparent;padding:0;border:0;color:#125f8a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric p{margin:0}.metric strong{display:block;font-size:clamp(1.6rem,3.5vw,2.3rem);font-variant-numeric:tabular-nums;line-height:1.2;margin:6px 0;letter-spacing:-.03em}.metric b{font-size:.95rem}.number{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plot{position:relative;height:clamp(235px,33vw,335px);margin-top:8px}.plot canvas{display:block;width:100%;height:100%}.plot-markers{position:absolute;inset:0;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:2px solid #fff;border-radius:50%;width:15px;height:15px;padding:0;background:var(--waiting);box-shadow:0 0 0 1px #536d7d}.marker[data-state=match]{background:var(--match)}.marker[data-state=different]{background:var(--diff)}.marker[aria-pressed=true]{width:19px;height:19px;box-shadow:0 0 0 2px var(--focus);z-index:1}
+.legend{gap:9px 16px;color:var(--sub);font-size:.87rem}.legend span{white-space:nowrap}.dot,.line-key{display:inline-block;margin-right:5px;border-radius:50%;width:8px;height:8px;vertical-align:1px;background:var(--waiting)}.line-key{width:17px;height:3px;border-radius:2px;vertical-align:4px;background:#1f5274}.dot.match{background:var(--match)}.dot.different{background:var(--diff)}
+.selected{padding:11px 13px;margin-top:12px;border-radius:8px;background:#eef5fa;border-left:3px solid #2b678d}.selected p{margin:3px 0}.selected a{white-space:nowrap}[hidden]{display:none!important}
+.table-wrap{overflow:auto;margin-top:8px}table{width:100%;border-collapse:collapse;font-size:.93rem;text-align:left}th,td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}th{white-space:nowrap;color:#344d5b}tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}tr.current td{background:#f0f6fa}.records{min-width:730px}.records td:first-child{min-width:100px}.records td:nth-child(3){min-width:220px}td a{white-space:nowrap}.match{color:var(--match)}.different{color:var(--diff)}.pending,.missing{color:var(--waiting)}.status{display:block;font-weight:700;white-space:nowrap}
+details summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:9px}.methods{padding-left:1.25em;margin-block:6px}.methods li{margin:5px 0}.sources{display:flex;flex-wrap:wrap;gap:5px 14px;padding:0;list-style:none}.sources small{font-size:.8rem}footer{color:var(--sub);font-size:.86rem;padding:2px 1px}
+@media(max-width:580px){.wrap{width:calc(100% - 22px)}.panel,.metric{padding:12px}.metrics{gap:6px}.metric b,.metric small{font-size:.77rem}.controls label{width:100%;justify-content:space-between}.controls select{flex:0 1 70%}.legend{font-size:.78rem}.panel .section-head{gap:6px}}
+@media print{header{background:#fff;color:var(--ink)}header p,header a{color:var(--ink)}body{background:#fff}.action,.controls,nav{display:none}.panel{break-inside:avoid}.table-wrap{overflow:visible}.records{min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav><a href="../index.html">← 일일 유튜브 요약</a><a href="#method">집계 기준과 종가 출처</a></nav>
+  <h1>발언자별 지수 방향 일치도</h1>
+  <p id="coverage"></p>
+</div></header>
+<main class="wrap">
+  <section class="panel" aria-label="조회 조건"><div class="controls">
+    <label for="person">발언자 <select id="person"><option value="">전체 발언자</option></select></label>
+    <label for="market">지수 <select id="market"><option value="">전체 지수</option></select></label>
+    <label for="horizon">차트 평가 시점 <select id="horizon"><option value="5">1주 · 5거래일</option><option value="21">1개월 · 21거래일</option></select></label>
+  </div></section>
+  <section class="metrics" id="metrics" aria-label="조회 조건별 일치율" aria-live="polite"></section>
+  <section class="panel" aria-labelledby="chart-title">
+    <div class="section-head"><div><h2 id="chart-title">지수 종가와 전망 위치</h2><p id="series-note" class="note"></p></div>
+      <label for="chart-market">차트 지수 <select id="chart-market"></select></label></div>
+    <div class="plot" id="plot"><canvas id="chart" role="img" aria-label="거래일별 지수 종가 추이"></canvas><div class="plot-markers" id="plot-markers"></div></div>
+    <div class="legend"><span><i class="line-key"></i>실제 종가</span><span><i class="dot match"></i>일치</span><span><i class="dot different"></i>다른 방향</span><span><i class="dot"></i>관찰 중·여러 전망</span></div>
+    <div class="selected" id="selected" aria-live="polite" hidden></div>
+  </section>
+  <section class="panel" aria-labelledby="scores-title"><h2 id="scores-title">발언자별 점수</h2>
+    <p class="note">이름을 누르면 해당 발언자의 전망과 차트 표시를 모아 볼 수 있습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">발언자</th><th scope="col">전망</th><th scope="col">1주 일치율</th><th scope="col">1개월 일치율</th></tr></thead><tbody id="scores"></tbody></table></div>
+  </section>
+  <section class="panel" id="records-panel" aria-labelledby="records-title"><h2 id="records-title">전망별 검증 기록</h2>
+    <p class="note">게시일은 한국시간, 종가일은 시장 거래일입니다. ‘차트’로 기준 종가와 선택한 평가 시점 사이의 구간을 확인할 수 있습니다.</p>
+    <div class="table-wrap" tabindex="0" aria-label="전망별 종가 비교 표"><table class="records"><thead><tr><th scope="col">게시일</th><th scope="col">발언자 · 지수</th><th scope="col">방송 당시 전망</th><th scope="col">1주 후</th><th scope="col">1개월 후</th><th scope="col">근거</th></tr></thead><tbody id="records"></tbody></table></div>
+  </section>
+  <details class="panel" id="method" open><summary>집계 기준과 종가 출처</summary>
+    <ul class="methods">
+      <li>자막에서 발언자, 지수, 우세하다고 본 방향을 확인한 전망을 집계합니다. 양쪽 가능성만 제시한 경우, 인용, 종목·ETF·선물 전망, 장중에만 해당하는 전망은 평가에서 제외합니다.</li>
+      <li>같은 사람이 같은 지수를 같은 게시일에 여러 번 전망한 경우 가장 늦게 게시된 발언을 씁니다. 한국시간 게시일이 지난 뒤 첫 거래일의 종가가 기준입니다.</li>
+      <li>기준 다음 5번째·21번째 거래일 종가의 변동률을 비교합니다. +0.5% 초과는 상승, −0.5% 미만은 하락, 그 사이는 보합입니다. 장중 고가·저가와 목표치 도달 여부는 채점하지 않습니다.</li>
+      <li>일치율은 일치 건수 ÷ 평가 완료 건수입니다. 관찰 중이거나 종가가 부족한 건은 분모에서 제외합니다. 방송에서 언급한 기간은 표에 따로 적고, 일치율은 공통 평가 시점으로 계산합니다.</li>
+      <li>과거 점수는 기존 전망 기록과 자막에서 확인한 표본을 대상으로 합니다. 발언자가 남긴 전체 전망을 대표하기에는 평가 건수가 적을 수 있습니다.</li>
+    </ul>
+    <ul class="sources" id="sources"></ul>
+  </details>
+  <footer id="updated"></footer>
+  <noscript><p>차트와 필터를 표시하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+</main>
+<script type="application/json" id="forecast-data">{"built":"2026-12-01T23:53:23+09:00","start":"2026-10-01","archive_videos":1077,"rejected":0,"people":["강다은","강재현","강흥보","곽상준","권아민","권택중","김광석","김기훈","김단테","김대준","김동엽","김민수","김민형","김병연","김상원","김상율","김성준","김세희","김열매","김영익","김영환","김용덕","김원장","김장열","김종학","김준송","김준영","김지혁","김창익","김태홍","김학균","김한진","김효진","노근창","류태형","명민준","명지예","문남중","문지호","문홍철","미부기","민경원","민재기","박건희","박근형","박명석","박병창","박성구","박세익","박용진","박우신","박지훈","박진희","박창윤","박한샘","박현상","반종민","배문성","백영찬","백훈종","버거","변영인","변정규","빈난새","빈센트","서민교","서용원","서준식","성상현","소현철","손인준","손정우","손창현","송일곤","송재경","송태헌","송태현","신혁승","심재현","양수영","여도은","염승환","오종태","오태민","와조스키","원상준","위재현","유신익","유영화","유일한","유창희","유호성","윤석천","윤여삼","윤지호","이건규","이건희","이경민","이권희","이담교","이대호","이동근","이상연","이상진","이선민","이선엽","이선철","이성원","이승조","이승준","이안","이영훈","이완수","이재규","이재만","이주연","이지은","이지환","이진우","이창환","이태우","이형수","이화진","이효석","임감독","임환열","장우진","장재영","전병서","정경민","정우창","정의훈","정헌정","조성하","조영무","조희진","차영주","최서연","최수창","최일호","최중혁","최창규","최홍석","하창봉","하창완","한민엽","한상희","한지숙","한지영","허반석","허재환","홍성용","홍성윤","홍장원","홍지윤","황산해","황수욱","황유현","황주명"],"markets":{"KOSPI":{"name":"코스피","source":"https://finance.yahoo.com/quote/%5EKS11/history/","state":"updated","prices":[["2026-10-01",697135],["2026-10-02",700374],["2026-10-06",694139],["2026-10-07",680390],["2026-10-08",662593],["2026-10-12",638424],["2026-10-13",603535],["2026-10-14",600881],["2026-10-15",555422],["2026-10-16",566805],["2026-10-19",576801],["2026-10-20",555274],["2026-10-21",573566],["2026-10-22",553377],["2026-10-23",555030],["2026-10-26",546947],["2026-10-27",563834],["2026-10-28",601244],["2026-10-29",593766],["2026-10-30",573074],["2026-11-02",585908],["2026-11-03",564879],["2026-11-04",568380],["2026-11-05",538380],["2026-11-06",505969],["2026-11-09",501885],["2026-11-10",523913],["2026-11-11",537536],["2026-11-12",534273],["2026-11-13",529053],["2026-11-16",510050],["2026-11-17",496848],["2026-11-18",506744],["2026-11-19",513789],["2026-11-20",486996],["2026-11-23",470854],["2026-11-24",500603],["2026-11-25",469751],["2026-11-26",471121],["2026-11-27",491568],["2026-11-30",522117],["2026-12-01",528458]]},"KOSDAQ":{"name":"코스닥","source":"https://finance.yahoo.com/quote/%5EKQ11/history/","state":"updated","prices":[["2026-10-01",89429],["2026-10-02",89329],["2026-10-06",91992],["2026-10-07",89843],["2026-10-08",89227],["2026-10-12",84919],["2026-10-13",83703],["2026-10-14",82388],["2026-10-15",76082],["2026-10-16",79478],["2026-10-19",80889],["2026-10-20",78197],["2026-10-21",79276],["2026-10-22",76410],["2026-10-23",75169],["2026-10-26",72721],["2026-10-27",74383],["2026-10-28",77128],["2026-10-29",75323],["2026-10-30",72438],["2026-11-02",73436],["2026-11-03",70439],["2026-11-04",71495],["2026-11-05",67841],["2026-11-06",64427],["2026-11-09",63897],["2026-11-10",66761],["2026-11-11",70510],["2026-11-12",69653],["2026-11-13",69966],["2026-11-16",66565],["2026-11-17",65006],["2026-11-18",66281],["2026-11-19",68481],["2026-11-20",64568],["2026-11-23",63545],["2026-11-24",66588],["2026-11-25",65064],["2026-11-26",65571],["2026-11-27",70899],["2026-11-30",73655],["2026-12-01",73172]]},"SPX":{"name":"S&P 500","source":"https://finance.yahoo.com/quote/%5EGSPC/history/","state":"updated","prices":[["2026-10-01",766645],["2026-10-02",772272],["2026-10-05",777395],["2026-10-06",781893],["2026-10-07",780177],["2026-10-08",776536],["2026-10-09",781154],["2026-10-12",780724],["2026-10-13",780545],["2026-10-14",771894],["2026-10-15",774406],["2026-10-16",765944],["2026-10-19",769073],["2026-10-20",771257],["2026-10-21",775717],["2026-10-22",766343],["2026-10-23",762368],["2026-10-26",767677],["2026-10-27",772260],["2026-10-28",774398],["2026-10-29",772039],["2026-10-30",758007],["2026-11-02",754140],["2026-11-03",756892],["2026-11-04",768862],["2026-11-05",735373],["2026-11-06",737686],["2026-11-09",754994],["2026-11-10",752093],["2026-11-11",761938],["2026-11-12",759240],["2026-11-13",756167],["2026-11-16",741659],["2026-11-17",734053],["2026-11-18",732363],["2026-11-19",717583],["2026-11-20",691039],["2026-11-23",723717],["2026-11-24",720109],["2026-11-25",718278],["2026-11-27",729749],["2026-11-30",734473]]},"IXIC":{"name":"나스닥 종합","source":"https://finance.yahoo.com/quote/%5EIXIC/history/","state":"updated","prices":[["2026-10-01",2687160],["2026-10-02",2719086],["2026-10-05",2747731],["2026-10-06",2759979],["2026-10-07",2753869],["2026-10-08",2719334],["2026-10-09",2736617],["2026-10-12",2724590],["2026-10-13",2720438],["2026-10-14",2669287],["2026-10-15",2671303],["2026-10-16",2614003],["2026-10-19",2643089],["2026-10-20",2642482],["2026-10-21",2670286],["2026-10-22",2600886],["2026-10-23",2595534],["2026-10-26",2616938],["2026-10-27",2647781],["2026-10-28",2654985],["2026-10-29",2618472],["2026-10-30",2543700],["2026-11-02",2516431],["2026-11-03",2537201],["2026-11-04",2573651],["2026-11-05",2431500],["2026-11-06",2457943],["2026-11-09",2525314],["2026-11-10",2506587],["2026-11-11",2546619],["2026-11-12",2536609],["2026-11-13",2513627],["2026-11-16",2450976],["2026-11-17",2432838],["2026-11-18",2442988],["2026-11-19",2387920],["2026-11-20",2261773],["2026-11-23",2408956],["2026-11-24",2373354],["2026-11-25",2358580],["2026-11-27",2412950],["2026-11-30",2447921]]},"NDX":{"name":"나스닥 100","source":"https://finance.yahoo.com/quote/%5ENDX/history/","state":"updated","prices":[["2026-10-01",3050156],["2026-10-02",3080793],["2026-10-05",3107644],["2026-10-06",3122447],["2026-10-07",3116008],["2026-10-08",3072581],["2026-10-09",3088315],["2026-10-12",3066470],["2026-10-13",3056948],["2026-10-14",2995082],["2026-10-15",2993560],["2026-10-16",2918755],["2026-10-19",2952935],["2026-10-20",2949028],["2026-10-21",2982252],["2026-10-22",2895869],["2026-10-23",2895753],["2026-10-26",2927340],["2026-10-27",2965144],["2026-10-28",2981316],["2026-10-29",2940251],["2026-10-30",2838485],["2026-11-02",2798982],["2026-11-03",2818026],["2026-11-04",2843717],["2026-11-05",2662981],["2026-11-06",2698999],["2026-11-09",2790763],["2026-11-10",2774079],["2026-11-11",2837425],["2026-11-12",2828919],["2026-11-13",2794374],["2026-11-16",2719715],["2026-11-17",2700178],["2026-11-18",2711626],["2026-11-19",2651705],["2026-11-20",2502898],["2026-11-23",2674610],["2026-11-24",2621417],["2026-11-25",2604690],["2026-11-27",2672639],["2026-11-30",2706543]]},"SOX":{"name":"필라델피아 반도체","source":"https://finance.yahoo.com/quote/%5ESOX/history/","state":"updated","prices":[["2026-10-01",1282900],["2026-10-02",1313667],["2026-10-05",1317274],["2026-10-06",1321782],["2026-10-07",1306615],["2026-10-08",1262371],["2026-10-09",1257242],["2026-10-12",1223679],["2026-10-13",1220879],["2026-10-14",1168438],["2026-10-15",1158121],["2026-10-16",1113729],["2026-10-19",1131634],["2026-10-20",1128381],["2026-10-21",1150556],["2026-10-22",1073198],["2026-10-23",1077946],["2026-10-26",1108347],["2026-10-27",1148250],["2026-10-28",1168400],["2026-10-29",1151820],["2026-10-30",1068880],["2026-11-02",1032833],["2026-11-03",1060040],["2026-11-04",1026865],["2026-11-05",901114],["2026-11-06",939025],["2026-11-09",1003393],["2026-11-10",999833],["2026-11-11",1056411],["2026-11-12",1050667],["2026-11-13",1014632],["2026-11-16",961065],["2026-11-17",964288],["2026-11-18",965280],["2026-11-19",941972],["2026-11-20",840859],["2026-11-23",958805],["2026-11-24",883250],["2026-11-25",877486],["2026-11-27",918671],["2026-11-30",943871]]}},"rows":[{"speaker":"와조스키","period":"단기 기술적 반등","statement":"낙폭 뒤 반발 매수를 근거로 코스피의 기술적 반등 쪽을 보면서 저항대에서 조정 가능성을 열어뒀다.","video_id":"n8CxXwDwYu0","index":"KOSPI","direction":"up","seconds":91,"published":"2026-12-01T11:54:26+09:00","baseline":null,"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"유창희","period":"단기~12월","statement":"코스닥의 저점 방어와 반등을 보고 770~800 부근까지 상승할 수 있다고 봤다.","video_id":"9R523Kp0V8I","index":"KOSDAQ","direction":"up","seconds":423,"published":"2026-11-30T20:00:11+09:00","baseline":["2026-12-01",73172],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"유창희","period":"12월","statement":"코스닥의 선행 회복과 외국인 수급을 근거로 코스피의 단기 반등 쪽에 무게를 뒀다.","video_id":"9R523Kp0V8I","index":"KOSPI","direction":"up","seconds":389,"published":"2026-11-30T20:00:11+09:00","baseline":["2026-12-01",528458],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"황유현","period":"12월 초~둘째 주","statement":"코스닥이 이미 이평선을 돌파한 흐름에서 다음 저항인 800선 쪽으로 반등 여지가 있다고 봤다.","video_id":"PRmw5TT2PRM","index":"KOSDAQ","direction":"up","seconds":810,"published":"2026-11-30T18:30:19+09:00","baseline":["2026-12-01",73172],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"황유현","period":"12월 초~둘째 주","statement":"외국인 현물 수급이 회복되며 코스피가 기술적으로 5,500~5,600까지 되돌릴 수 있다고 봤다.","video_id":"PRmw5TT2PRM","index":"KOSPI","direction":"up","seconds":810,"published":"2026-11-30T18:30:19+09:00","baseline":["2026-12-01",528458],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"이경민","period":"12월 반등","statement":"직전 저점을 유지하는 기본 경로에서 코스피가 5,500~6,000선으로 반등할 것으로 봤다.","video_id":"rV4c7jQaqo4","index":"KOSPI","direction":"up","seconds":228,"published":"2026-11-30T16:12:08+09:00","baseline":["2026-12-01",528458],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"반종민","period":"단기 회복","statement":"코스닥 추가 상승 쪽에 무게를 두고 800선의 매물 부담까지 회복을 기대했다.","video_id":"UTZYsNGsIG0","index":"KOSDAQ","direction":"up","seconds":816,"published":"2026-11-30T11:25:03+09:00","baseline":["2026-12-01",73172],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"김한진","period":"1차 기술적 반등","statement":"수급 불안을 해소하는 과정에서 코스피 5,500~5,900을 1차 반등 범위로 보는 견해에 동의했다.","video_id":"Yzv0WRODv3w","index":"KOSPI","direction":"up","seconds":2945,"published":"2026-11-28T07:00:28+09:00","baseline":["2026-11-30",522117],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"황유현","period":"단기 기술적 랠리","statement":"하락 추세 속에서도 코스피에 추가 기술적 반등이 이어질 수 있다고 봤다.","video_id":"tx-pbWaIoTc","index":"KOSPI","direction":"up","seconds":1289,"published":"2026-11-27T20:00:22+09:00","baseline":["2026-11-30",522117],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"황유현","period":"단기 기술적 랠리","statement":"수급과 돌파 흐름을 근거로 코스닥 강세에 무게를 두며 코스피와 함께 추가 반등할 수 있다고 봤다.","video_id":"tx-pbWaIoTc","index":"KOSDAQ","direction":"up","seconds":1272,"published":"2026-11-27T20:00:22+09:00","baseline":["2026-11-30",73655],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"와조스키","period":"단기 기술적 반등","statement":"코스닥이 700선에 머물지 않을 것으로 보고 900선까지 반등 여력을 언급했다.","video_id":"eyZQnernRnc","index":"KOSDAQ","direction":"up","seconds":475,"published":"2026-11-27T17:09:14+09:00","baseline":["2026-11-30",73655],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"이권희","period":"동시만기 전 약 10거래일","statement":"연말 북클로징 과정의 공매도 청산을 근거로 코스피가 5,100~5,200선으로 반등하는 경로를 기대했다.","video_id":"jBYGIhqpzlc","index":"KOSPI","direction":"up","seconds":1119,"published":"2026-11-26T13:00:30+09:00","baseline":["2026-11-27",491568],"results":{"5":{"state":"pending"},"21":{"state":"pending"}}},{"speaker":"이경민","period":"조정 마무리 이후","statement":"추가 저점 가능성을 열어두면서 투매 마무리 뒤에는 코스피 반등을 기본 흐름으로 봤다.","video_id":"Dan9ZSsy2uI","index":"KOSPI","direction":"up","seconds":242,"published":"2026-11-23T20:30:51+09:00","baseline":["2026-11-24",500603],"results":{"5":{"state":"match","day":"2026-12-01","close":528458,"change":5.564289466902915,"direction":"up"},"21":{"state":"pending"}}},{"speaker":"와조스키","period":"기술적 반등 · 날짜 미지정","statement":"하락이 더 나와도 이후 기술적 반등을 예상하며 코스피 6,000 부근을 1차 구간으로 제시했다.","video_id":"A6sFIDshkLY","index":"KOSPI","direction":"up","seconds":645,"published":"2026-11-23T15:34:56+09:00","baseline":["2026-11-24",500603],"results":{"5":{"state":"match","day":"2026-12-01","close":528458,"change":5.564289466902915,"direction":"up"},"21":{"state":"pending"}}},{"speaker":"와조스키","period":"12월 중 기술적 반등","statement":"직후 거래일의 하락 가능성과 별개로 12월에 기술적 반등이 나와 6,000 부근을 시도할 것으로 봤다.","video_id":"7QVdlE7jlYI","index":"KOSPI","direction":"up","seconds":1084,"published":"2026-11-21T10:30:36+09:00","baseline":["2026-11-23",470854],"results":{"5":{"state":"match","day":"2026-11-30","close":522117,"change":10.887238931813258,"direction":"up"},"21":{"state":"pending"}}},{"speaker":"장우진","period":"이벤트 소화 이후~연말","statement":"실적·IPO 이벤트를 지나면 국내 지수에 산타 랠리가 나올 것으로 내다봤다.","video_id":"RdfnAtPvQ_Y","index":"KOSPI","direction":"up","seconds":4145,"published":"2026-11-18T17:00:04+09:00","baseline":["2026-11-19",513789],"results":{"5":{"state":"different","day":"2026-11-26","close":471121,"change":-8.304576392254408,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"이경민","period":"연말까지","statement":"밸류에이션 회복을 근거로 연말까지의 반등을 기본 흐름으로 보고 6,500선 이상을 제시했다.","video_id":"hyo3i_cXlVE","index":"KOSPI","direction":"up","seconds":431,"published":"2026-11-18T16:43:14+09:00","baseline":["2026-11-19",513789],"results":{"5":{"state":"different","day":"2026-11-26","close":471121,"change":-8.304576392254408,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"김민수","period":"단기 · 날짜 미지정","statement":"공매도 이익 실현과 환매수가 들어올 시점이라고 보고 코스피 반전 가능성을 높게 봤다.","video_id":"qrosihil7Ms","index":"KOSPI","direction":"up","seconds":1178,"published":"2026-11-18T16:15:34+09:00","baseline":["2026-11-19",513789],"results":{"5":{"state":"different","day":"2026-11-26","close":471121,"change":-8.304576392254408,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"반종민","period":"반등 · 기한 미지정","statement":"기관 자금 유입 여지와 지수 매력을 근거로 반등에 무게를 뒀다. 780~800은 기대 구간으로 제시했다.","video_id":"2_PtwNM4yXU","index":"KOSDAQ","direction":"up","seconds":1428,"published":"2026-11-13T11:30:10+09:00","baseline":["2026-11-16",66565],"results":{"5":{"state":"different","day":"2026-11-23","close":63545,"change":-4.536918801171787,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"이재규","period":"연말~2027년 상반기","statement":"시장을 긍정적으로 보며 연말이나 내년 상반기 코스피 6,500~7,000 가능성을 열어뒀다.","video_id":"Rb_rqnZ96N0","index":"KOSPI","direction":"up","seconds":2240,"published":"2026-11-13T10:52:27+09:00","baseline":["2026-11-16",510050],"results":{"5":{"state":"different","day":"2026-11-23","close":470854,"change":-7.684736790510734,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"이승조","period":"방송 직후~연말","statement":"대형주로 패시브 자금이 돌아오며 코스피가 반등할 것으로 보고 반등 폭은 여러 단계로 열어뒀다.","video_id":"JzQFzliVrc4","index":"KOSPI","direction":"up","seconds":596,"published":"2026-11-11T19:35:02+09:00","baseline":["2026-11-12",534273],"results":{"5":{"state":"different","day":"2026-11-19","close":513789,"change":-3.833994980094446,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"이승조","period":"방송 직후~연말","statement":"급락을 주도했던 패시브 수급이 되돌아오며 코스닥의 상승 탄력이 커질 것으로 봤다.","video_id":"JzQFzliVrc4","index":"KOSDAQ","direction":"up","seconds":218,"published":"2026-11-11T19:35:02+09:00","baseline":["2026-11-12",69653],"results":{"5":{"state":"different","day":"2026-11-19","close":68481,"change":-1.682626735388282,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"김민형","period":"2~3개월","statement":"추가 변동성을 열어 두면서 2~3개월 안에 코스피가 6,000을 넘는 반등을 전망했다.","video_id":"1bZk2Zv9M_o","index":"KOSPI","direction":"up","seconds":1247,"published":"2026-11-11T12:00:36+09:00","baseline":["2026-11-12",534273],"results":{"5":{"state":"different","day":"2026-11-19","close":513789,"change":-3.833994980094446,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"강흥보","period":"단기 우상향","statement":"미국 지수의 반등과 함께 코스피도 단기적으로 우상향해 5,500선을 회복하는 그림을 봤다.","video_id":"9oqAlVpB_rg","index":"KOSPI","direction":"up","seconds":874,"published":"2026-11-09T21:00:05+09:00","baseline":["2026-11-10",523913],"results":{"5":{"state":"different","day":"2026-11-17","close":496848,"change":-5.165934038666725,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"버거","period":"촬영 당시 다음 주 옵션 만기","statement":"외국인 옵션 포지션을 근거로 다음 주 코스피 5,800 부근까지 되돌림을 예상했다.","video_id":"4J7qzmPk85E","index":"KOSPI","direction":"up","seconds":1390,"published":"2026-11-08T19:00:20+09:00","baseline":["2026-11-09",501885],"results":{"5":{"state":"match","day":"2026-11-16","close":510050,"change":1.626866712493898,"direction":"up"},"21":{"state":"pending"}}},{"speaker":"미부기","period":"11월 기술적 반등","statement":"S&P 500의 200일선 방어를 짚으며 미국 증시 반등에 무게를 뒀다. 패닉 저점 종가 이탈을 위험관리 기준으로 뒀다.","video_id":"VuAxFKSh5mI","index":"SPX","direction":"up","seconds":96,"published":"2026-11-06T20:45:09+09:00","baseline":["2026-11-09",754994],"results":{"5":{"state":"different","day":"2026-11-16","close":741659,"change":-1.7662392019009423,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"유창희","period":"방송 당시 그 주 후반~다음 주","statement":"횡보 후 옵션 만기로 방향이 잡힐 때 위로 움직일 가능성을 더 높게 봤다.","video_id":"Fmx322PRuB0","index":"KOSPI","direction":"up","seconds":627,"published":"2026-11-04T21:00:17+09:00","baseline":["2026-11-05",538380],"results":{"5":{"state":"different","day":"2026-11-12","close":534273,"change":-0.7628440878190126,"direction":"down"},"21":{"state":"pending"}}},{"speaker":"한지영","period":"방송 시점 이후 · 기한 미지정","statement":"코스피에서 쌍바닥을 확인했다고 보고 추가 하락보다 추가 반등 쪽에 무게를 뒀다.","video_id":"1M1cMCgljeQ","index":"KOSPI","direction":"up","seconds":407,"published":"2026-10-30T14:00:34+09:00","baseline":["2026-11-02",585908],"results":{"5":{"state":"different","day":"2026-11-09","close":501885,"change":-14.340647337124599,"direction":"down"},"21":{"state":"different","day":"2026-12-01","close":528458,"change":-9.805293663851662,"direction":"down"}}},{"speaker":"이지환","period":"단기 반등","statement":"프로그램 매도로 빠졌던 코스피 대형주가 환매수에 힘입어 먼저 반등할 가능성을 높게 봤다.","video_id":"s7sXOG8EtGs","index":"KOSPI","direction":"up","seconds":979,"published":"2026-10-28T20:00:38+09:00","baseline":["2026-10-29",593766],"results":{"5":{"state":"different","day":"2026-11-05","close":538380,"change":-9.327917058235062,"direction":"down"},"21":{"state":"different","day":"2026-11-27","close":491568,"change":-17.211830923293014,"direction":"down"}}},{"speaker":"유창희","period":"방송 당시 그 주","statement":"월말에 아래꼬리를 만들며 반등할 것으로 보고 6,000 부근까지 열어뒀다. 다음 주 변동성은 별도로 경계했다.","video_id":"UCVU2GhXzEI","index":"KOSPI","direction":"up","seconds":2418,"published":"2026-10-26T21:00:24+09:00","baseline":["2026-10-27",563834],"results":{"5":{"state":"different","day":"2026-11-03","close":564879,"change":0.18533823785014739,"direction":"flat"},"21":{"state":"different","day":"2026-11-25","close":469751,"change":-16.68629419297169,"direction":"down"}}},{"speaker":"이승조","period":"단기 기술적 반등","statement":"필라델피아 반도체지수가 큰 낙폭을 낸 뒤 기술적으로 반등할 자리라고 봤다.","video_id":"DAjoSseuUCM","index":"SOX","direction":"up","seconds":1734,"published":"2026-10-21T20:33:56+09:00","baseline":["2026-10-22",1073198],"results":{"5":{"state":"match","day":"2026-10-29","close":1151820,"change":7.325954763240334,"direction":"up"},"21":{"state":"different","day":"2026-11-20","close":840859,"change":-21.649220367537026,"direction":"down"}}},{"speaker":"김광석","period":"단기 조정 · 종료일 미지정","statement":"코스피가 조정 중후반에 들어섰으나 추가 조정이 남아 있다고 봤다.","video_id":"gwH7u48k9hY","index":"KOSPI","direction":"down","seconds":223,"published":"2026-10-21T06:05:14+09:00","baseline":["2026-10-22",553377],"results":{"5":{"state":"different","day":"2026-10-29","close":593766,"change":7.298640890387566,"direction":"up"},"21":{"state":"match","day":"2026-11-20","close":486996,"change":-11.995619622788803,"direction":"down"}}}]}</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('forecast-data').textContent);
+const byId = id => document.getElementById(id);
+const person = byId('person'), market = byId('market'), horizon = byId('horizon'), chartMarket = byId('chart-market');
+const canvas = byId('chart'), markers = byId('plot-markers');
+const outcomes = {match:'일치', different:'다른 방향', pending:'관찰 중', missing:'시세 부족'};
+const directions = {up:'상승', down:'하락', flat:'보합'};
+const digits = new Intl.NumberFormat('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const integer = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:0});
+const pct = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:1});
+const rows = data.rows.map((row, id) => ({...row, id}));
+let visible = rows, selected = null;
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function addOption(select, label, value) {
+  const option = node('option', label);
+  option.value = value;
+  select.append(option);
+}
+
+function link(text, url) {
+  const anchor = node('a', text);
+  anchor.href = url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  return anchor;
+}
+
+function original(row) {
+  const offset = `${Math.floor(row.seconds / 60)}:${String(row.seconds % 60).padStart(2, '0')}`;
+  return link(`원본 ${offset} ↗`, `https://www.youtube.com/watch?v=${row.video_id}&t=${row.seconds}s`);
+}
+
+function formatClose(cents) { return digits.format(cents / 100); }
+function movement(value) { return `${value > 0 ? '+' : ''}${digits.format(value)}%`; }
+
+function count(group, days) {
+  const totals = {match:0, different:0, pending:0, missing:0};
+  for (const row of group) totals[row.results[days].state]++;
+  const checked = totals.match + totals.different;
+  return {...totals, checked, rate: checked ? `${pct.format(100 * totals.match / checked)}%` : '—'};
+}
+
+function countText(totals) {
+  const parts = [totals.checked ? `${totals.match}/${totals.checked}건 일치` : '평가 완료 0건'];
+  if (totals.pending) parts.push(`${totals.pending}건 관찰 중`);
+  if (totals.missing) parts.push(`${totals.missing}건 시세 부족`);
+  return parts.join(' · ');
+}
+
+function renderScores() {
+  const metrics = byId('metrics');
+  metrics.replaceChildren();
+  for (const [days, label] of [['5', '1주 일치율'], ['21', '1개월 일치율']]) {
+    const totals = count(visible, days), box = node('article', undefined, 'metric');
+    box.append(node('b', label), node('strong', totals.rate), node('small', countText(totals)));
+    metrics.append(box);
+  }
+  const box = node('article', undefined, 'metric');
+  box.append(node('b', '확인한 방향 전망'), node('strong', `${visible.length}건`),
+             node('small', `${new Set(visible.map(row => row.speaker)).size}명 · ${new Set(visible.map(row => row.index)).size}개 지수`));
+  metrics.append(box);
+
+  const groups = new Map();
+  for (const row of visible) {
+    if (!groups.has(row.speaker)) groups.set(row.speaker, []);
+    groups.get(row.speaker).push(row);
+  }
+  const table = byId('scores');
+  table.replaceChildren();
+  for (const [name, group] of [...groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko'))) {
+    const tr = node('tr'), head = node('th');
+    head.scope = 'row';
+    const button = node('button', name, 'person-link');
+    button.type = 'button';
+    button.addEventListener('click', () => { person.value = name; render(); person.focus(); });
+    head.append(button);
+    tr.append(head, node('td', `${group.length}건`));
+    for (const days of ['5', '21']) {
+      const summary = count(group, days), cell = node('td');
+      cell.append(node('b', summary.rate, 'number'), node('small', countText(summary)));
+      tr.append(cell);
+    }
+    table.append(tr);
+  }
+  if (!groups.size) addEmpty(table, 4);
+}
+
+function addEmpty(table, columns) {
+  const tr = node('tr'), td = node('td', '이 조건에서 확인된 방향 전망이 없습니다.', 'note');
+  td.colSpan = columns;
+  tr.append(td);
+  table.append(tr);
+}
+
+function resultCell(row, days) {
+  const result = row.results[days], cell = node('td');
+  const value = result.day ? ` · ${movement(result.change)}` : '';
+  cell.append(node('span', outcomes[result.state] + value, `status ${result.state}`));
+  if (result.day) cell.append(node('small', `${result.day} · ${formatClose(result.close)}`, 'number'));
+  return cell;
+}
+
+function renderRecords() {
+  const table = byId('records');
+  table.replaceChildren();
+  for (const row of visible) {
+    const tr = node('tr', undefined, row.id === selected?.id ? 'current' : '');
+    const posted = node('td', row.published.slice(0, 10), 'number');
+    posted.append(node('small', `${row.published.slice(11, 16)} KST`));
+    const who = node('td', row.speaker);
+    who.append(node('small', data.markets[row.index].name));
+    const view = node('td');
+    view.append(node('b', `${directions[row.direction]} · ${row.period}`), node('div', row.statement));
+    const source = node('td');
+    const show = node('button', '차트', 'action');
+    show.type = 'button';
+    show.setAttribute('aria-label', `${row.speaker} ${row.published.slice(0, 10)} 전망을 차트에 표시`);
+    show.addEventListener('click', () => { chartMarket.value = row.index; selectRow(row); byId('chart-title').scrollIntoView({block:'start'}); });
+    source.append(original(row), node('br'), show);
+    tr.append(posted, who, view, resultCell(row, '5'), resultCell(row, '21'), source);
+    table.append(tr);
+  }
+  if (!visible.length) addEmpty(table, 6);
+}
+
+function renderSelected() {
+  const panel = byId('selected');
+  panel.replaceChildren();
+  if (!selected) { panel.hidden = true; return; }
+  panel.hidden = false;
+  const selectedResult = selected.results[horizon.value];
+  panel.append(node('h3', `${selected.speaker} · ${selected.published.slice(0, 10)} · ${directions[selected.direction]} 전망`),
+               node('p', selected.statement));
+  const prices = [];
+  if (selected.baseline) prices.push(`기준 ${selected.baseline[0]} · ${formatClose(selected.baseline[1])}`);
+  if (selectedResult.day) prices.push(`평가 ${selectedResult.day} · ${formatClose(selectedResult.close)} (${movement(selectedResult.change)})`);
+  prices.push(outcomes[selectedResult.state]);
+  panel.append(node('p', prices.join(' / '), 'note'), original(selected));
+}
+
+function selectRow(row) {
+  selected = row;
+  renderSelected();
+  for (const [i, tr] of [...byId('records').rows].entries()) tr.classList.toggle('current', visible[i]?.id === row.id);
+  draw();
+}
+
+function draw() {
+  const series = data.markets[chartMarket.value], points = series.prices;
+  const display = byId('series-note');
+  const refreshing = series.state === 'cached' ? ' · 저장된 종가 사용' : '';
+  display.textContent = points.length ? `${series.name} · ${points[0][0]} ~ ${points.at(-1)[0]} 종가${refreshing}` : `${series.name} 종가를 가져오지 못했습니다.`;
+  canvas.setAttribute('aria-label', `${series.name} 거래일별 일일 종가. ${display.textContent}`);
+  markers.replaceChildren();
+  const width = canvas.clientWidth, height = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (width < 100 || height < 100) return;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !points.length) return;
+  ctx.scale(dpr, dpr);
+  const left = width < 480 ? 57 : 73, right = width - 15, top = 17, bottom = height - 30;
+  let min = Infinity, max = -Infinity;
+  for (const [, close] of points) { min = Math.min(min, close); max = Math.max(max, close); }
+  const padding = (max - min) * .09 || max * .03;
+  min -= padding; max += padding;
+  const x = i => left + (i / Math.max(1, points.length - 1)) * (right - left);
+  const y = price => top + ((max - price) / (max - min)) * (bottom - top);
+  const indices = new Map(points.map(([day], i) => [day, i]));
+  const anchor = selected?.baseline ? indices.get(selected.baseline[0]) : undefined;
+  const end = selected && indices.get(selected.results[horizon.value].day);
+  if (anchor !== undefined && Number.isInteger(end)) {
+    ctx.fillStyle = '#e6f0f7';
+    ctx.fillRect(x(anchor), top, x(end) - x(anchor), bottom - top);
+  }
+  ctx.font = '12px system-ui, sans-serif';
+  for (let i = 0; i < 5; i++) {
+    const value = max - (max - min) * i / 4, axis = y(value);
+    ctx.strokeStyle = '#dbe4e9'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(left, axis); ctx.lineTo(right, axis); ctx.stroke();
+    ctx.fillStyle = '#516672'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(integer.format(value / 100), left - 8, axis);
+  }
+  ctx.fillStyle = '#516672'; ctx.textBaseline = 'alphabetic';
+  const labelCount = Math.min(points.length, width < 480 ? 4 : 7);
+  for (let i = 0; i < labelCount; i++) {
+    const pos = Math.round(i * (points.length - 1) / Math.max(1, labelCount - 1));
+    ctx.textAlign = i === 0 ? 'left' : i === labelCount - 1 ? 'right' : 'center';
+    ctx.fillText(points[pos][0].slice(5).replace('-', '.'), x(pos), height - 7);
+  }
+  ctx.beginPath(); ctx.strokeStyle = '#1f5274'; ctx.lineWidth = 2;
+  points.forEach(([, close], i) => i ? ctx.lineTo(x(i), y(close)) : ctx.moveTo(x(i), y(close)));
+  ctx.stroke();
+  if (Number.isInteger(end)) {
+    ctx.beginPath(); ctx.arc(x(end), y(points[end][1]), 5, 0, 2 * Math.PI);
+    ctx.fillStyle = selected.results[horizon.value].state === 'match' ? '#127056' : '#ad4029';
+    ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
+  }
+
+  const grouped = new Map();
+  for (const row of visible) {
+    if (row.index !== chartMarket.value || !row.baseline) continue;
+    const position = indices.get(row.baseline[0]);
+    if (!grouped.has(position)) grouped.set(position, []);
+    grouped.get(position).push(row);
+  }
+  for (const [i, group] of grouped) {
+    const own = group.find(row => row.id === selected?.id);
+    const first = group[0];
+    const summary = group.map(row => `${row.speaker} ${outcomes[row.results[horizon.value].state]}`).join(' · ');
+    const button = node('button', undefined, 'marker');
+    button.type = 'button';
+    button.dataset.state = group.length === 1 ? first.results[horizon.value].state : 'mixed';
+    button.style.left = `${x(i)}px`;
+    button.style.top = `${y(points[i][1])}px`;
+    button.title = `${points[i][0]} 기준 종가 · ${summary}`;
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(Boolean(own)));
+    button.onclick = () => {
+      const next = own ? group[(group.indexOf(own) + 1) % group.length] : first;
+      selectRow(next);
+      const replacement = [...markers.children].find(marker => marker.getAttribute('aria-pressed') === 'true');
+      replacement?.focus({preventScroll:true});
+    };
+    markers.append(button);
+  }
+}
+
+function render(event) {
+  visible = rows.filter(row => (!person.value || row.speaker === person.value) && (!market.value || row.index === market.value));
+  if (market.value) chartMarket.value = market.value;
+  else if (event?.target !== chartMarket && event?.target !== horizon && visible.length
+           && !visible.some(row => row.index === chartMarket.value)) chartMarket.value = visible[0].index;
+  chartMarket.disabled = Boolean(market.value);
+  const chartRows = visible.filter(row => row.index === chartMarket.value);
+  if (!chartRows.includes(selected)) selected = chartRows.find(row => row.results[horizon.value].day) || chartRows[0] || null;
+  renderScores();
+  renderSelected();
+  renderRecords();
+  draw();
+}
+
+const scoredNames = new Set(rows.map(row => row.speaker));
+for (const name of [...data.people].sort((a, b) => Number(scoredNames.has(b)) - Number(scoredNames.has(a)) || a.localeCompare(b, 'ko'))) addOption(person, name, name);
+for (const [code, series] of Object.entries(data.markets)) {
+  addOption(market, series.name, code);
+  addOption(chartMarket, series.name, code);
+  const li = node('li');
+  li.append(link(`${series.name} · Yahoo Finance ↗`, series.source),
+            node('small', series.prices.length ? `${series.prices.at(-1)[0]} 종가${series.state === 'cached' ? ' · 저장본' : ''}` : '시세 부족'));
+  byId('sources').append(li);
+}
+const first = rows.at(-1)?.published.slice(0, 10);
+byId('coverage').textContent = `${data.start} 이후 보관 요약 ${integer.format(data.archive_videos)}편 · 확인한 방향 전망 ${rows.length}건${first ? ` (첫 전망 ${first})` : ''}`;
+byId('updated').textContent = `집계 갱신 ${data.built.slice(0, 10)} ${data.built.slice(11, 16)} KST${data.rejected ? ` · 근거 재확인이 필요한 신규 기록 ${data.rejected}건` : ''}`;
+for (const control of [person, market, horizon, chartMarket]) control.addEventListener('change', render);
+new ResizeObserver(draw).observe(byId('plot'));
+render();
+</script>
+</body>
+</html>
